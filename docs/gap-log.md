@@ -1,4 +1,4 @@
-# M2 gap log
+# Milestone gap log
 
 | Question or gap | Decision | Why |
 |---|---|---|
@@ -13,3 +13,7 @@
 | What are relationship deletion rules? | Soft delete retains history and links; link sources cascade, link targets restrict hard deletion. | Restoring an item should not silently lose its relationships. |
 | When is old data erased? | Explicit age threshold, preview by default, and deletion only for soft-deleted records. | Expiry should be visible and reversible until the final prune. |
 | Which calendar formats are imported? | JSON, JSONL, and CSV for M2; ICS is listed as unsupported. | Recurrence and timezone semantics belong to the later service milestone. |
+| Is M3.3 a separately named section? | No separately titled M3.3 section appears in the supplied PDFs; implement the complete listed M3 deliverables. | Avoid inventing scope from an ambiguous label. |
+| How should API breaking changes work? | Keep `/v1` stable and introduce a future `/v2` prefix for breaking changes. | Existing clients can adopt a new API version deliberately. |
+| How are writes retried safely? | Require persistent idempotency keys bound to canonical request content and route. | Retries do not duplicate a resource or replay a different operation. |
+| Which local files can the API access? | Only relative UTF-8 text paths inside named configured workspaces; reject traversal and links. | Request paths cannot escape the allowed folders. |

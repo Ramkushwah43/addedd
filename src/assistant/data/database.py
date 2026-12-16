@@ -17,6 +17,8 @@ from sqlalchemy.engine import URL
 
 
 M2_REVISION = "0001_m2_data_layer"
+M3_REVISION = "0002_m3_api_support"
+REVISIONS = {M2_REVISION: 1, M3_REVISION: 2}
 
 
 def _now() -> str:
@@ -74,16 +76,19 @@ class Database:
                 revision = MigrationContext.configure(connection).get_current_revision()
             if revision is None:
                 return 0
-            if revision == M2_REVISION:
-                return 1
-            raise MigrationError(f"Database has an unsupported Alembic revision: {revision}")
+            try:
+                return REVISIONS[revision]
+            except KeyError:
+                raise MigrationError(f"Database has an unsupported Alembic revision: {revision}") from None
         finally:
             engine.dispose()
 
     def migrate(self, target: int | str | None = None) -> int:
         """Apply M2 Alembic revisions or downgrade to base (which removes M2 data)."""
-        if target in (None, "head", 1, M2_REVISION):
+        if target in (None, "head", 2, M3_REVISION):
             revision = "head"
+        elif target in (1, M2_REVISION):
+            revision = M2_REVISION
         elif target in (0, "base"):
             revision = "base"
         else:
@@ -91,8 +96,13 @@ class Database:
         try:
             if revision == "head":
                 command.upgrade(self._alembic_config(), "head")
-            elif self.current_version() != 0:
-                command.downgrade(self._alembic_config(), "base")
+            else:
+                current = self.current_version()
+                target_version = 0 if revision == "base" else 1
+                if current < target_version:
+                    command.upgrade(self._alembic_config(), revision)
+                elif current > target_version:
+                    command.downgrade(self._alembic_config(), revision)
         except MigrationError:
             raise
         except Exception as exc:

@@ -1,6 +1,8 @@
 annotated-types==0.8.0
 alembic==1.20.1
 colorama==0.4.6
+fastapi==0.168.1
+httpx==0.29.0
 iniconfig==2.3.1
 Mako==1.4.3
 MarkupSafe==3.0.4
@@ -16,3 +18,5 @@ python-dotenv==1.2.4
 SQLAlchemy==2.0.59
 typing-inspection==0.4.5
 typing_extensions==4.16.0
+tzdata==2026.6
+uvicorn==0.58.0
