@@ -34,6 +34,8 @@ from assistant.services.core import (
 )
 from assistant.services.jobs import JobWorker, PersistentJobQueue, ProgressFeed, ScheduleStore
 from assistant.services.uploads import ResumableUploads
+from assistant.services.llm import LLMGateway, ModelRegistry
+from assistant.services.agents import AssistantRuntime
 
 from .idempotency import IdempotencyManager
 from .middleware import RequestControlMiddleware
@@ -54,6 +56,7 @@ def create_app(
     max_body_bytes: int = 1_000_000,
     rate_limit: int = 120,
     rate_window_seconds: int = 60,
+    llm_provider: Callable[[dict[str, Any]], Any] | None = None,
 ) -> FastAPI:
     """Create the local API. Token and workspace roots must be user configured."""
     token = api_token if api_token is not None else os.environ.get("ASSISTANT_API_TOKEN")
@@ -76,6 +79,12 @@ def create_app(
     job_queue = PersistentJobQueue(database, on_event=progress_feed.publish)
     schedule_store = ScheduleStore(database, job_queue)
     uploads = ResumableUploads(database, configured_workspaces, job_queue)
+    model_registry = ModelRegistry(database)
+    llm_gateway = LLMGateway(model_registry, provider=llm_provider,
+                             timeout_seconds=float(os.environ.get("ASSISTANT_LLM_TIMEOUT_SECONDS", "45")),
+                             max_concurrency=int(os.environ.get("ASSISTANT_JOB_CONCURRENCY", "2")),
+                             on_event=progress_feed.publish)
+    assistant_runtime = AssistantRuntime(llm_gateway, model_registry, repository, tasks, calendar)
 
     def handle_notification(job: dict[str, Any], report: Callable[[int, str | None], bool]) -> Mapping[str, Any]:
         if not report(50, "Reminder is due"):
@@ -142,6 +151,9 @@ def create_app(
     app.state.uploads = uploads
     app.state.progress_feed = progress_feed
     app.state.job_worker = worker
+    app.state.model_registry = model_registry
+    app.state.llm_gateway = llm_gateway
+    app.state.assistant_runtime = assistant_runtime
     app.add_middleware(
         RequestControlMiddleware,
         max_body_bytes=max_body_bytes,
@@ -157,7 +169,9 @@ def create_app(
             raise HTTPException(status_code=401, detail="A valid local API token is required", headers={"WWW-Authenticate": "Bearer"})
 
     from .m4 import build_router
+    from .m5 import build_router as build_m5_router
     app.include_router(build_router(require_token))
+    app.include_router(build_m5_router(require_token))
 
     @app.exception_handler(ServiceError)
     async def service_error_handler(request: Request, exc: ServiceError) -> JSONResponse:
