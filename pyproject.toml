@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "local-desktop-assistant"
+version = "0.1.0"
+description = "Local-first desktop assistant: backend and agent layer"
+requires-python = ">=3.12"
+dependencies = [
+  "alembic>=1.20,<2",
+  "SQLAlchemy>=2.0,<2.1",
+  "pydantic>=2,<3",
+  "pydantic-settings>=2.16,<3",
+  "python-dotenv>=1,<2",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-socket>=0.7,<1"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --allow-hosts=127.0.0.1,::1"
