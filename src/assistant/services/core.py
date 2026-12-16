@@ -262,6 +262,8 @@ class FileService:
             raise InvalidInputError("path is not a directory")
         entries = []
         for item in sorted(path.iterdir(), key=lambda child: child.name.casefold()):
+            if item.name == ".assistant_uploads":
+                continue
             if _is_link(item):
                 continue
             resolved = self._resolve(workspace, _relative(self.roots[workspace], item), allow_root=False)
@@ -340,6 +342,8 @@ class FileService:
         parts = [part for part in normalized.split("/") if part not in ("", ".")]
         if ".." in parts:
             raise AccessDeniedError("path traversal is not allowed")
+        if parts and parts[0] == ".assistant_uploads":
+            raise AccessDeniedError("assistant upload storage is not directly accessible")
         if not parts and not allow_root:
             raise AccessDeniedError("a file path is required")
         candidate = root

@@ -13,7 +13,8 @@ Local Desktop Assistant/
 │   ├── env.py
 │   └── versions/
 │       ├── 0001_m2_data_layer.py
-│       └── 0002_m3_api_support.py
+│       ├── 0002_m3_api_support.py
+│       └── 0003_m4_jobs_and_uploads.py
 ├── docs/
 │   ├── gap-log.md
 │   ├── m1-plan.md
@@ -21,6 +22,8 @@ Local Desktop Assistant/
 │   ├── m2-plan.md
 │   ├── m3-design.md
 │   ├── m3-plan.md
+│   ├── m4-design.md
+│   ├── m4-plan.md
 │   ├── project-structure.md
 │   └── terms.md
 ├── scripts/
@@ -34,6 +37,7 @@ Local Desktop Assistant/
 │       │   ├── __main__.py
 │       │   ├── app.py
 │       │   ├── idempotency.py
+│       │   ├── m4.py
 │       │   ├── middleware.py
 │       │   └── models.py
 │       ├── data/
@@ -43,9 +47,12 @@ Local Desktop Assistant/
 │       │   └── seed.py
 │       └── services/
 │           ├── __init__.py
-│           └── core.py
+│           ├── core.py
+│           ├── jobs.py
+│           └── uploads.py
 ├── tests/
-│   └── test_m3_api.py
+│   ├── test_m3_api.py
+│   └── test_m4_jobs.py
 ├── pyproject.toml
 ├── README.md
 └── requirements-lock.txt

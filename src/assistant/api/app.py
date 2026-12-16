@@ -3,12 +3,15 @@
 from __future__ import annotations
 
 import hmac
+import asyncio
+import hashlib
 import json
 import logging
 import os
 import re
 from pathlib import Path
 from typing import Any, Callable, Mapping, Sequence
+from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request, Response, Security
 from fastapi.encoders import jsonable_encoder
@@ -29,6 +32,8 @@ from assistant.services.core import (
     PreconditionError,
     ServiceError,
 )
+from assistant.services.jobs import JobWorker, PersistentJobQueue, ProgressFeed, ScheduleStore
+from assistant.services.uploads import ResumableUploads
 
 from .idempotency import IdempotencyManager
 from .middleware import RequestControlMiddleware
@@ -67,6 +72,56 @@ def create_app(
     files = FileService(configured_workspaces, max_file_bytes=max_body_bytes)
     hooks = EventHookDispatcher(hook_commands if hook_commands is not None else _hooks_from_environment())
     idempotency = IdempotencyManager(database)
+    progress_feed = ProgressFeed()
+    job_queue = PersistentJobQueue(database, on_event=progress_feed.publish)
+    schedule_store = ScheduleStore(database, job_queue)
+    uploads = ResumableUploads(database, configured_workspaces, job_queue)
+
+    def handle_notification(job: dict[str, Any], report: Callable[[int, str | None], bool]) -> Mapping[str, Any]:
+        if not report(50, "Reminder is due"):
+            return {"cancelled": True}
+        event_type = "reminder.due" if job["kind"] == "reminder" else "daily_briefing.ready"
+        progress_feed.publish({"type": event_type, "job_id": job["id"], "payload": job["payload"]})
+        return {"notified": True, "payload": job["payload"]}
+
+    def handle_import(job: dict[str, Any], report: Callable[[int, str | None], bool]) -> Mapping[str, Any]:
+        payload = job["payload"]
+        root = uploads.root(payload["workspace"])
+        raw_source = root / payload["path"]
+        if raw_source.is_symlink():
+            raise ValueError("symbolic links cannot be imported")
+        source = raw_source.resolve(strict=True)
+        if not source.is_relative_to(root) or source.stat().st_size > 50 * 1024 * 1024:
+            raise ValueError("import path is outside the allowed workspace or exceeds 50 MiB")
+        raw_content = source.read_bytes()
+        if hashlib.sha256(raw_content).hexdigest() != payload["sha256"]:
+            raise ValueError("uploaded content changed after validation")
+        text = raw_content.decode("utf-8-sig")
+        if not text.strip():
+            raise ValueError("uploaded document is empty")
+        chunks = [text[index:index + 180_000] for index in range(0, len(text), 180_000)]
+        created = 0
+        for index, chunk in enumerate(chunks, 1):
+            if not report(int((index - 1) * 100 / len(chunks)), f"Importing section {index} of {len(chunks)}"):
+                return {"cancelled": True, "sections_imported": created}
+            notes.create({"title": f"{payload['filename']} (part {index})", "body": chunk, "tags": ["imported", Path(payload['filename']).suffix.lstrip(".").lower()]})
+            created += 1
+        report(100, "Import complete")
+        uploads.mark_imported(payload["upload_id"])
+        return {"filename": payload["filename"], "notes_created": created, "sha256": payload["sha256"]}
+
+    worker = JobWorker(job_queue, schedule_store,
+                       {"reminder": handle_notification, "daily_briefing": handle_notification, "document_import": handle_import},
+                       concurrency=int(os.environ.get("ASSISTANT_JOB_CONCURRENCY", "2")))
+
+    @asynccontextmanager
+    async def lifespan(_app: FastAPI):
+        progress_feed.bind(asyncio.get_running_loop())
+        stop_worker = asyncio.Event()
+        worker_task = asyncio.create_task(worker.run(stop_worker), name="assistant-job-worker")
+        yield
+        stop_worker.set()
+        await worker_task
 
     app = FastAPI(
         title="Local Desktop Assistant API",
@@ -75,12 +130,18 @@ def create_app(
         docs_url="/docs",
         redoc_url="/redoc",
         openapi_url="/openapi.json",
+        lifespan=lifespan,
     )
     app.state.database = database
     app.state.repository = repository
     app.state.services = {"tasks": tasks, "notes": notes, "calendar": calendar, "files": files}
     app.state.idempotency = idempotency
     app.state.hooks = hooks
+    app.state.job_queue = job_queue
+    app.state.schedule_store = schedule_store
+    app.state.uploads = uploads
+    app.state.progress_feed = progress_feed
+    app.state.job_worker = worker
     app.add_middleware(
         RequestControlMiddleware,
         max_body_bytes=max_body_bytes,
@@ -94,6 +155,9 @@ def create_app(
     ) -> None:
         if credentials is None or credentials.scheme.lower() != "bearer" or not hmac.compare_digest(credentials.credentials, token):
             raise HTTPException(status_code=401, detail="A valid local API token is required", headers={"WWW-Authenticate": "Bearer"})
+
+    from .m4 import build_router
+    app.include_router(build_router(require_token))
 
     @app.exception_handler(ServiceError)
     async def service_error_handler(request: Request, exc: ServiceError) -> JSONResponse:

@@ -18,7 +18,8 @@ from sqlalchemy.engine import URL
 
 M2_REVISION = "0001_m2_data_layer"
 M3_REVISION = "0002_m3_api_support"
-REVISIONS = {M2_REVISION: 1, M3_REVISION: 2}
+M4_REVISION = "0003_m4_jobs_and_uploads"
+REVISIONS = {M2_REVISION: 1, M3_REVISION: 2, M4_REVISION: 3}
 
 
 def _now() -> str:
@@ -84,9 +85,11 @@ class Database:
             engine.dispose()
 
     def migrate(self, target: int | str | None = None) -> int:
-        """Apply M2 Alembic revisions or downgrade to base (which removes M2 data)."""
-        if target in (None, "head", 2, M3_REVISION):
+        """Apply project Alembic revisions or downgrade to base (which removes all data)."""
+        if target in (None, "head", 3, M4_REVISION):
             revision = "head"
+        elif target in (2, M3_REVISION):
+            revision = M3_REVISION
         elif target in (1, M2_REVISION):
             revision = M2_REVISION
         elif target in (0, "base"):
@@ -98,7 +101,7 @@ class Database:
                 command.upgrade(self._alembic_config(), "head")
             else:
                 current = self.current_version()
-                target_version = 0 if revision == "base" else 1
+                target_version = 0 if revision == "base" else REVISIONS[revision]
                 if current < target_version:
                     command.upgrade(self._alembic_config(), revision)
                 elif current > target_version:

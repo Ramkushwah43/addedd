@@ -97,7 +97,9 @@ class RequestControlMiddleware:
             if first:
                 first = False
                 return {"type": "http.request", "body": body, "more_body": False}
-            return {"type": "http.disconnect"}
+            # Once the buffered request body has been replayed, preserve the
+            # server's actual disconnect signal for cancellable streams.
+            return await receive()
 
         async def send_with_context(message: dict[str, Any]) -> None:
             nonlocal status_code
@@ -106,6 +108,8 @@ class RequestControlMiddleware:
                 extra = [(b"x-run-id", run_id.encode("ascii"))]
                 if path.startswith("/v1/"):
                     extra.append((b"x-api-version", b"v1"))
+                if path.startswith(("/v1/jobs", "/v1/schedules", "/v1/uploads", "/v1/progress", "/v1/stream")):
+                    extra.append((b"cache-control", b"no-store"))
                 message = dict(message)
                 message["headers"] = list(message.get("headers", [])) + extra
             await send(message)
