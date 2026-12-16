@@ -37,6 +37,8 @@ from assistant.services.uploads import ResumableUploads
 from assistant.services.llm import LLMGateway, ModelRegistry
 from assistant.services.agents import AssistantRuntime
 from assistant.services.knowledge import KnowledgeBase
+from assistant.services.memory import MemoryStore
+from assistant.services.m7_runs import AgentRunService
 
 from .idempotency import IdempotencyManager
 from .middleware import RequestControlMiddleware
@@ -81,12 +83,14 @@ def create_app(
     schedule_store = ScheduleStore(database, job_queue)
     uploads = ResumableUploads(database, configured_workspaces, job_queue)
     knowledge_base = KnowledgeBase(database)
+    memory_store = MemoryStore(database)
     model_registry = ModelRegistry(database)
     llm_gateway = LLMGateway(model_registry, provider=llm_provider,
                              timeout_seconds=float(os.environ.get("ASSISTANT_LLM_TIMEOUT_SECONDS", "45")),
                              max_concurrency=int(os.environ.get("ASSISTANT_JOB_CONCURRENCY", "2")),
                              on_event=progress_feed.publish)
-    assistant_runtime = AssistantRuntime(llm_gateway, model_registry, repository, tasks, calendar, knowledge_base)
+    assistant_runtime = AssistantRuntime(llm_gateway, model_registry, repository, tasks, calendar, knowledge_base, memory_store)
+    agent_runs = AgentRunService(database, job_queue, progress_feed, llm_gateway, tasks, files, knowledge_base, configured_workspaces)
 
     def handle_notification(job: dict[str, Any], report: Callable[[int, str | None], bool]) -> Mapping[str, Any]:
         if not report(50, "Reminder is due"):
@@ -129,7 +133,8 @@ def create_app(
                 "sha256": payload["sha256"]}
 
     worker = JobWorker(job_queue, schedule_store,
-                       {"reminder": handle_notification, "daily_briefing": handle_notification, "document_import": handle_import},
+                       {"reminder": handle_notification, "daily_briefing": handle_notification, "document_import": handle_import,
+                        "agent_run": agent_runs.handle_job},
                        concurrency=int(os.environ.get("ASSISTANT_JOB_CONCURRENCY", "2")))
 
     @asynccontextmanager
@@ -164,6 +169,8 @@ def create_app(
     app.state.llm_gateway = llm_gateway
     app.state.assistant_runtime = assistant_runtime
     app.state.knowledge_base = knowledge_base
+    app.state.memory_store = memory_store
+    app.state.agent_runs = agent_runs
     app.add_middleware(
         RequestControlMiddleware,
         max_body_bytes=max_body_bytes,
@@ -181,9 +188,11 @@ def create_app(
     from .m4 import build_router
     from .m5 import build_router as build_m5_router
     from .m6 import build_router as build_m6_router
+    from .m7 import build_router as build_m7_router
     app.include_router(build_router(require_token))
     app.include_router(build_m5_router(require_token))
     app.include_router(build_m6_router(require_token))
+    app.include_router(build_m7_router(require_token))
 
     @app.exception_handler(ServiceError)
     async def service_error_handler(request: Request, exc: ServiceError) -> JSONResponse:

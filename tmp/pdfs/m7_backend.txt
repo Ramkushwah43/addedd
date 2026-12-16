@@ -1,0 +1,73 @@
+SCENARIO
+Hannah points the assistant at her research folder. It holds drafts she keeps renaming, two versions of the
+same paper, a spreadsheet with a few blank rows and a column she mislabelled, a scanned chapter, and a
+stray file that is not hers. Her accountant's folder sits one level above, and she has told the assistant to
+stay out of it.
+She asks a question the folder answers only half of, one that two documents answer differently, and one
+the folder knows nothing about. Between questions she edits, moves and deletes files while the assistant
+is still working through the folder, and once the laptop dies partway through.
+A month later she asks who worked with whom on which project, and expects the answer to be right, not
+just plausible. She also wants to know whether her questions are being answered better or worse than last
+month.
+This story illustrates the kind of situations the system will meet. It is not a full list, assessors will probe well
+beyond it, and matching it does not mean the milestone is complete.
+STRETCH (OPTIONAL)
+A way to see the state of the index.
+Some form of explanation for why a passage ranked where it did.
+M7  LangGraph assistants and long-term memory
+Builds on: M2 (change history to track where facts came from; search for finding duplicates), M3 (services that
+create tasks safely), M4 (jobs, and the live progress feed for run streaming), M5 (shortened conversations as the
+raw material for memory), and M6 (the knowledge graph for trends; contradiction detection for memory conflicts).
+GOAL
+Build multi-step assistants as clearly defined processes that can be resumed and compared, and give the
+system a long-term memory that the user fully controls and can interrogate.
+CONCEPTS TO REVISIT
+LC1 11-14: state, nodes, edges, reducers, conditional edges, Command and Send
+LC1 15: functional API; LC1 16: checkpointers and threads; LC1 17: store for long-term memory
+LC1 19: time travel; LC1 20: streaming; LC1 21: durable execution, retries, limits
+WHAT YOU MUST DELIVER
+A meeting notes analyzer that turns a transcript into useful outputs, including follow-up work in the
+user's task list. It links statements to the people who said them, notices trends across many meetings,
+and follows commitments until they are closed.
+A presentation creator that turns a topic or document into a presentation delivered as a self-contained
+HTML artifact (a single HTML file that opens in a browser), using templates that can build on one
+another, follows brand rules you define, and includes generated charts or images.
+An email assistant that helps the user deal with messages they give it. It prepares; it does not act on
+the user's behalf.
+Local Desktop Assistant: Backend and Agent Layer Page 10 of 17
+Multi-step runs that survive interruption and can be examined, resumed, replayed, and branched, with
+replays that can be compared side by side.
+Steps that run in parallel, with clear rules for what happens when only some of them fail.
+Self-checking steps that critique and revise their own output within a fixed limit.
+Long-term memory about the user that persists across conversations and assistants, is cleaned up
+over time (merging, removing duplicates, dropping old facts, resolving conflicts between facts), and
+stays under the user's control.
+A recorded source and confidence level for every remembered fact, and an answer the user can read
+to "why do you believe this?".
+Progress that clients can follow while a run is under way, using your live progress feed.
+Handling of temporary and permanent failures during a run.
+BEFORE YOU CODE
+Write a one-page plan for this milestone: the risks you see, the assumptions you are making, what you
+could not tell from the brief, and how you will know you are done. Keep it with your submission.
+SCENARIO
+On Tuesday Omar pastes in the transcript of a long, meandering meeting where people talk over each
+other, change owners halfway, and say "I'll sort that" without saying when. He runs it again an hour later
+because he is not sure it worked. Nothing should be created twice, and the promises made should not be
+forgotten next month.
+On Wednesday the service restarts while it is building a presentation for a talk he is giving on Friday, in the
+company's style. He also asks for help with a reply to a colleague, and the message turns out to contain
+something the assistant should be careful with.
+Over weeks the assistant learns things about Omar. Some of them are wrong, some contradict each other
+or the documents he has shared, one is out of date, and one he would rather it had never kept. He asks,
+quite reasonably, why it thinks what it thinks.
+This story illustrates the kind of situations the system will meet. It is not a full list, assessors will probe well
+beyond it, and matching it does not mean the milestone is complete.
+STRETCH (OPTIONAL)
+Offering a choice of presentation templates.
+Trying two variants of an assistant on the same input and comparing them.
+A visible view of what the assistant currently knows about the user.
+M8  Safety, control and trust
+Builds on: M2 (change history and data-keeping rules for audit and deletion), M3 (the access boundary the rule
+engine decides against), M5 (usage records for spend alerts), M6 (documents as a source of hostile content),
+and M7 (the recorded source of each memory, so deletion can be complete).
+Local Desktop Assistant: Backend and Agent Layer Page 11 of 17

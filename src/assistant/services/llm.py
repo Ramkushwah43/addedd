@@ -393,7 +393,7 @@ class LLMGateway:
                 break
             for retry_index in range(config["retry_count"] + 1):
                 try:
-                    response = await self._chain.ainvoke({"model": model, "messages": safe_messages, "tools": tools,
+                    response = await self._chain.ainvoke({"model": model, "assistant": assistant, "messages": safe_messages, "tools": tools,
                                                           "timeout": self.timeout_seconds})
                     output = self.scrub(str(response.get("text", "")))
                     tool_calls = json.loads(self.scrub(json.dumps(response.get("tool_calls", []), ensure_ascii=False)))
@@ -429,6 +429,8 @@ class LLMGateway:
 
     async def _http_provider(self, call: dict[str, Any]) -> dict[str, Any]:
         model = call["model"]
+        if model["provider"].casefold() == "anthropic" or "api.anthropic.com" in model["base_url"].casefold():
+            return await self._anthropic_provider(call)
         headers = {"content-type": "application/json"}
         if model["api_key_env"]:
             key = os.environ.get(model["api_key_env"])
@@ -463,6 +465,83 @@ class LLMGateway:
             return {"text": content, "tool_calls": tool_calls,
                     "usage": {"input_tokens": int(usage.get("prompt_tokens", _tokens(json.dumps(call["messages"])))),
                               "output_tokens": int(usage.get("completion_tokens", _tokens(content)))}}
+        except (KeyError, IndexError, TypeError, ValueError, json.JSONDecodeError) as exc:
+            raise ProviderFailure("invalid_response") from exc
+
+    async def _anthropic_provider(self, call: dict[str, Any]) -> dict[str, Any]:
+        """Translate the gateway's normalized messages/tools to Anthropic Messages API."""
+        model = call["model"]
+        headers = {"content-type": "application/json", "anthropic-version": "2023-06-01"}
+        if model["api_key_env"]:
+            key = os.environ.get(model["api_key_env"])
+            if not key:
+                raise ProviderFailure("credentials")
+            headers["x-api-key"] = key
+        system_parts = []
+        messages = []
+        for message in call["messages"]:
+            role = message.get("role")
+            content = message.get("content") or ""
+            if role == "system":
+                if content:
+                    system_parts.append(str(content))
+                continue
+            if role == "tool":
+                messages.append({"role": "user", "content": [{"type": "tool_result",
+                    "tool_use_id": message.get("tool_call_id", ""), "content": str(content)}]})
+                continue
+            if role not in {"user", "assistant"}:
+                continue
+            if role == "assistant" and message.get("tool_calls"):
+                blocks = []
+                if content:
+                    blocks.append({"type": "text", "text": str(content)})
+                for tool_call in message["tool_calls"]:
+                    function = tool_call.get("function", {})
+                    try:
+                        arguments = json.loads(function.get("arguments", "{}"))
+                    except (TypeError, json.JSONDecodeError) as exc:
+                        raise ProviderFailure("invalid_response") from exc
+                    blocks.append({"type": "tool_use", "id": tool_call.get("id", ""),
+                                   "name": function.get("name", ""), "input": arguments})
+                content = blocks
+            messages.append({"role": role, "content": content})
+        body: dict[str, Any] = {"model": model["model_name"], "max_tokens": 4096, "messages": messages}
+        if system_parts:
+            body["system"] = "\n\n".join(system_parts)
+        if call.get("tools"):
+            body["tools"] = [{"name": item["function"]["name"],
+                              "description": item["function"].get("description", ""),
+                              "input_schema": item["function"].get("parameters", {"type": "object", "properties": {}})}
+                             for item in call["tools"] if item.get("type") == "function"]
+        base = model["base_url"].rstrip("/")
+        if base.endswith("/v1"):
+            endpoint = base + "/messages"
+        elif base.endswith("/messages"):
+            endpoint = base
+        else:
+            endpoint = base + "/v1/messages"
+        try:
+            async with httpx.AsyncClient(timeout=call["timeout"], follow_redirects=False) as client:
+                response = await client.post(endpoint, json=body, headers=headers)
+        except httpx.TimeoutException as exc:
+            raise ProviderFailure("timeout") from exc
+        except httpx.HTTPError as exc:
+            raise ProviderFailure("provider_error") from exc
+        if response.status_code == 429:
+            raise ProviderFailure("rate_limit")
+        if response.status_code < 200 or response.status_code >= 300:
+            raise ProviderFailure("provider_error")
+        try:
+            data = response.json()
+            blocks = data["content"]
+            text = "".join(item.get("text", "") for item in blocks if item.get("type") == "text")
+            tool_calls = [{"id": item["id"], "name": item["name"], "arguments": item.get("input", {})}
+                          for item in blocks if item.get("type") == "tool_use"]
+            usage = data.get("usage") or {}
+            return {"text": text, "tool_calls": tool_calls,
+                    "usage": {"input_tokens": int(usage.get("input_tokens", _tokens(json.dumps(messages)))),
+                              "output_tokens": int(usage.get("output_tokens", _tokens(text)))}}
         except (KeyError, IndexError, TypeError, ValueError, json.JSONDecodeError) as exc:
             raise ProviderFailure("invalid_response") from exc
 

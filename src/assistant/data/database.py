@@ -21,7 +21,8 @@ M3_REVISION = "0002_m3_api_support"
 M4_REVISION = "0003_m4_jobs_and_uploads"
 M5_REVISION = "0004_m5_llm_gateway"
 M6_REVISION = "0005_m6_knowledge_base"
-REVISIONS = {M2_REVISION: 1, M3_REVISION: 2, M4_REVISION: 3, M5_REVISION: 4, M6_REVISION: 5}
+M7_REVISION = "0006_m7_durable_agents_memory"
+REVISIONS = {M2_REVISION: 1, M3_REVISION: 2, M4_REVISION: 3, M5_REVISION: 4, M6_REVISION: 5, M7_REVISION: 6}
 
 
 def _now() -> str:
@@ -88,8 +89,10 @@ class Database:
 
     def migrate(self, target: int | str | None = None) -> int:
         """Apply project Alembic revisions or downgrade to base (which removes all data)."""
-        if target in (None, "head", 5, M6_REVISION):
+        if target in (None, "head", 6, M7_REVISION):
             revision = "head"
+        elif target in (5, M6_REVISION):
+            revision = M6_REVISION
         elif target in (4, M5_REVISION):
             revision = M5_REVISION
         elif target in (3, M4_REVISION):

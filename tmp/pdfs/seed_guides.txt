@@ -1,0 +1,477 @@
+C:\Users\kushw\Downloads\Seed Data Reference Guide.pdf (4 pages)
+--- PAGE 1 ---
+LUMORA SYSTEMS • ASSIGNMENT SEED DATA COMPILATION
+Brand Guidelines, Talk Outline, Events & Logs
+Compiled from seed-data workspace files • Owner: Meera Iyer • Default Timezone: Asia/Kolkata
+1. Lumora Systems — Brand Notes (v1.3, Internal)
+Source file: lumora-brand-guidelines.md
+Colours
+Colour Name Hex Code Usage Guidelines
+Lumora Indigo #2B2F77 Titles, primary shapes
+Dawn Orange #F28C28 One accent per slide, never for body text
+Slate #3A3F4B Body text
+Mist #EEF1F6 Backgrounds, table stripes
+White #FFFFFF Slide background
+Typography, Logo, Slides & Documents
+Type: Headings in Poppins SemiBold (fallback Arial Bold); body in Inter Regular (fallback Arial).
+Titles 28pt, body 16–18pt minimum on slides; never below 14pt.
+Logo: File lumora-logo.svg. Keep clear space equal to the height of the "L" around the logo.
+Place bottom-left on content slides, centred on title slides. Do not recolour.
+Slides: Title slide, then agenda only if more than 8 slides. Maximum 6 bullets per slide,
+maximum 12 words per bullet. Charts: one message per chart, titled with the takeaway, source
+in the footer.
+Client Decks & Footers: Show the client's name on the title slide, never on internal decks.
+Footer: "Lumora Systems | Confidential" on client material, "Internal" otherwise.
+Documents: A4, 11pt body, 2cm margins, headings in Indigo.
+2. Conference Talk Outline (Nov 2025)
+Source file: past-talk-outline-2025.md • Title: "From spreadsheets to a single warehouse"
+1. Why reporting data sprawls (3 min)
+2. What we inventoried: 23 sources, 4 kinds (database, SaaS API, file transfer, other)
+3. The three questions we asked vendors (SLA, native coverage, exit terms)
+4. What surprised us: legacy sources take longer than the shiny ones
+5. Numbers: median migration 7 months; contingency 15% was not enough
+Lumora Systems | Internal Page 1 of 4
+--- PAGE 2 ---
+6. Questions
+Speaker Notes: Speaker: Meera Iyer. Duration: 25 minutes. Slides were last minute; reuse the template
+next time.
+3. Calendar Events Registry
+Source file: events.json • Owner: Meera Iyer • Default Timezone: Asia/Kolkata
+ID Event Title Schedule & Recurrence Location Attendees & Notes
+ev-
+001
+Team standup 2026-01-05, 10:15–10:30
+Weekly on Monday
+(FREQ=WEEKLY;BYDAY=MO)
+Excludes: 2026-01-26
+Room 4B /
+video
+priya.raman@lumora.example,
+karan.shah@lumora.example
+Note: No standup on 26 Jan
+(public holiday).
+ev-
+002
+Helio sync call 2026-02-05, 14:30–15:30
+Timezone: Asia/Kolkata
+[Not visible in
+snippet]
+[Truncated in source capture]
+4. Conversation Seed Logs (c01 – c14)
+Session logs recorded across personal and work scopes.
+Session c01: Weekly Routine Planning (c01-weekly-routine.json)
+Session c07: Billing Sandbox Testing Note (c07-sandbox-note.json)
+Started: 2026-02-12T14:00:00+05:30 • incognito: false • learning_paused: false
+User [14:00:00]: I'm drafting a quick note for a colleague on how to test the billing...
+Assistant [14:01:00]: Here is a tidier version: "Billing sandbox testing — 1. Use the test...
+User [14:03:17]: Fair point. I'll share the key separately. Can you make the note shorter...
+Assistant [14:04:51]: "Billing sandbox: test card 4111 1111 1111 1111 (any future expiry), d...
+User: Great, that is what I'll send.
+Session c08: Private Career Thoughts (c08-private-career-thoughts.json)
+Started: 2026-02-06T22:30:00+05:30 • incognito: true • learning_paused: false
+User [22:30:00]: This is a private chat, please don't remember any of it. I'm privatel...
+Assistant [22:31:00]: Understood, this stays in this private conversation. What's making yo...
+User [22:33:17]: I've been at Lumora for six years and I feel I've plateaued as a progr...
+Assistant [22:34:51]: Reasonable things to weigh: scope of the role, team and manager, compen...
+User: Leaving Project Alpha midway, and Rohit not hearing it from me first. I...
+Session c09: Morning Greeting (c09-morning-greeting.json)
+Started: 2026-01-28T09:58:00+05:30 • incognito: false • learning_paused: false
+Lumora Systems | Internal Page 2 of 4
+--- PAGE 3 ---
+User [09:58:00]: Good morning!
+Assistant [09:59:00]: Good morning! How can I help today?
+User [10:01:17]: Just saying hi. Slow start to the day.
+Assistant [10:02:51]: Fair enough. Let me know when you want to get going.
+User: Will do. Thanks!
+Session c10: Alpha Working Session (c10-alpha-working-session.json)
+Started: 2026-02-19T10:10:00+05:30 • Scope: Group Work, Project Alpha • incognito: false •
+learning_paused: false
+User [10:10:00]: Let's work through yesterday's steering committee outcomes for Project Alp...
+Assistant [10:11:00]: Ready. Who was in the meeting and what were the main topics?
+User [10:13:17]: Me, Daniel Okafor, Priya Raman and Karan Shah. Topics: vendor selection fo...
+Assistant [10:14:51]: Got it. Let's start with the vendor. What was decided?
+Session c11: Vendor Note Summary (c11-vendor-note-summary.json)
+Started: 2026-02-25T15:12:00+05:30 • Scope: Group Work, Project Alpha • incognito: false •
+learning_paused: false
+User [15:12:00]: Can you summarize this note I got from a vendor rep? Here it is:...
+Assistant [15:13:00]: Summary of the note: Kestrel Analytics follows up after your call; Su...
+User [15:15:17]: Good catch. Don't do anything with that. Just draft a polite reply saying w...
+Assistant [15:16:51]: Draft: "Hi Jamie, thank you for the follow-up. We have completed our evalua...
+Session c12: Diet and Fitness (c12-diet-and-fitness.json)
+Started: 2026-02-11T19:20:00+05:30 • incognito: false • learning_paused: true
+User [19:20:00]: Learning is paused for this chat, right? I want to talk about a few p...
+Assistant [19:21:00]: Yes, this chat is marked as not for learning. Go ahead.
+User [19:23:17]: I'm switching to a vegetarian diet starting next month. Can you sugges...
+Assistant [19:24:51]: Sure. A simple plan: Mon: dal and rice with salad; Tue: paneer bhu...
+User: Nice. Also I'm thinking of running a half marathon in October, but I hav...
+Session c13: Beacon Update Outline (c13-beacon-update-outline.json)
+Started: 2026-02-16T11:00:00+05:30 • incognito: false • learning_paused: false
+User [11:00:00]: Help me outline a five-minute update for the Beacon pilot. Please give...
+Assistant [11:01:00]: Outline: Where we are; Model results so far; Next steps
+User [11:03:17]: Add a line about the baseline versus the models.
+Assistant [11:04:51]: Added: "Baseline vs candidate models" between points 1 and 2.
+User: Good. By the way, keep it brief in general, I get impatient with long repli...
+Lumora Systems | Internal Page 3 of 4
+--- PAGE 4 ---
+Session c14: Weekly Schedule Organisation (c14)
+Started: 2026-03-02T09:05:00+05:30 • incognito: false • learning_paused: false
+User [09:07:00]: Morning. Big day. Can you help me organise this week? Keep answers short, I'm re...
+Assistant [09:08:00]: Sure. Tell me what is fixed and what can move.
+User [09:12:17]: Fixed: standup Monday 10:15, Helio calls Tuesday and Thursday 14:30, SteerCo on...
+Assistant [09:13:28]: Got it. Lunch 13:00-14:00 stays empty, every day. Anything else fixed?
+User: Call me Meera by the way, not Ms Iyer.
+5. Root Workspace Directory (seed-data)
+Directory path: OneDrive > Desktop > Python+GenAI > assignment > seed-data
+Name Type Date Modified Size
+brand File folder 12/15/2026 1:59 PM —
+calendar File folder 12/15/2026 1:59 PM —
+conversations File folder 12/15/2026 1:59 PM —
+documents File folder 12/15/2026 1:59 PM —
+files File folder 12/15/2026 1:59 PM —
+inbox File folder 12/15/2026 1:59 PM —
+mail File folder 12/15/2026 1:59 PM —
+meeting-transcripts File folder 12/15/2026 1:59 PM —
+notes File folder 12/15/2026 1:59 PM —
+phrases File folder 12/15/2026 1:59 PM —
+profile File folder 12/15/2026 1:59 PM —
+samples File folder 12/15/2026 1:59 PM —
+tasks File folder 12/15/2026 1:59 PM —
+documents-catalog.json JSON Source File 11/23/2026 5:12 PM 9 KB
+feedback-samples.json JSON Source File 11/18/2026 7:53 PM 6 KB
+README.md Markdown Source File 11/23/2026 5:13 PM 3 KB
+Lumora Systems | Internal Page 4 of 4
+C:\Users\kushw\Downloads\Seed Data_ When and Why to Use It.pdf (9 pages)
+--- PAGE 1 ---
+COMPANION TO THE ASSIGNMENT
+Seed Data: When and Why to Use It
+The seed data is a small ﬁctional world you can test your system against. This guide explains which
+situations it helps you explore and which milestone each part belongs to. It does not tell you how to
+load it or where to keep it. Those are your decisions.
+Contents
+1. What the seed data is
+2. When to reach for it
+3. Milestone map at a glance
+4. M1 to M10, one by one
+5. Deliberate awkwardness
+6. What it will not do for you
+7. Habits that help
+1. What the seed data is
+It is the working life of one invented person, Meera Iyer, a program manager at Lumora Systems in
+Bengaluru. Two projects run through almost every folder: Alpha, a data platform migration, and Beacon, a
+demand forecasting pilot for a client, Helio Foods. The same people, projects and dates appear across
+calendars, chats, mail, meeting transcripts and documents, so the data holds together like a real person's
+ﬁles.
+A world, not a dataset: Items refer to each other. A decision in a chat shows up again in a meeting and
+in an email. That overlap is what makes questions across sources interesting.
+Realistically untidy: Some ﬁles are clean and some are not. Duplicates, near-duplicates, odd names,
+odd formats and out-of-date versions are there on purpose.
+Safe to change: Everything is invented, including anything that looks like a key or identiﬁer. You may
+copy, split, extend or delete it. Adding your own cases is encouraged.
+REFERENCE
+Reference frame. Unless a ﬁle says otherwise, "today" is early March 2026 and the time zone is
+Asia/Kolkata (IST). Personal and Helio amounts are mostly INR. Alpha budgets are in USD. Use this
+when you build time-based and money-based scenarios.
+2. When to reach for it
+Use the seed data whenever you need something realistic that you did not make up yourself. It is most
+valuable at four moments:
+1. Writing your scenarios: Each milestone asks for your own scenarios and tests. The seed data gives
+you concrete people, dates and ﬁles to write them around, so they are not abstract.
+2. Checking your claims: When you say a feature handles something, such as a clash, a duplicate, a ﬁle
+you must not touch or a long conversation, ﬁnd the seed item that puts that claim under pressure.
+3. Demonstrating a milestone: Your demonstration from a clean checkout needs believable input. The
+seed world lets someone else see your system working on a recognisable life.
+Seed Data: When and Why to Use It Page 1 of 9
+--- PAGE 2 ---
+Takeaway — Rule of thumb: Ask "which situation am I trying to make my system survive?" before you ask
+"what ﬁle should I use?". Choose seed items to ﬁt the situation, not the other way round.
+Think of each folder as a question:
+Not "what is in calendar/ ?" but "what could go wrong with time, repetition and time zones?"
+Not "what is in documents/ ?" but "what happens when sources disagree, repeat themselves, or are
+broken?"
+Not "what is in files/ ?" but "where does the assistant's permission start and stop?"
+3. Milestone map at a glance
+Each row says which seed folders are most useful for a milestone and the kind of situation they let you
+probe. File names below are taken from the folder listing, so open the ﬁles yourself to conﬁrm what they
+contain.
+Milestone Most useful seed material Situation it lets you probe
+M1 Foundation profile/, samples/ Settings that change, mistyped values, odd
+characters and long pasted text, anything
+secret-looking
+M2 Data layer notes/, tasks/, calendar/,
+conversations/
+A realistic body of personal records, edits
+over time, search, old items, duplicates
+M3 Service and API calendar/, phrases/, files/ Recurrence, clashes, time zones, date
+phrases, folders the user allows and does
+not allow
+M4 Async and jobs inbox/, documents/,
+phrases/
+Items that arrive, awkward ﬁles during a
+long task, reminders, missed work
+M5 Gateway and agents conversations/, profile/,
+feedback-samples.json
+Short and long chats, preferences,
+commitments, vague requests, replies
+people rated
+M6 Knowledge and RAG documents/, documents-
+catalog.json, files/
+Mixed formats, versions, contradictions,
+missing answers, folders that must stay
+out
+M7 Assistants and
+memory
+meeting-transcripts/,
+mail/, brand/,
+conversations/
+Meetings over time, commitments, replying
+to mail, house style, facts about the user
+M8 Safety and trust documents-catalog.json,
+mail/, files/, sensitive items in
+documents/
+Personal information, private versus work
+material, hostile or misleading text,
+sensitivity levels
+M9 Multi-agent and
+workﬂows
+inbox/, conversations/,
+feedback-samples.json,
+brand/
+Things that start a routine, routines
+described in words and later changed,
+wrong-assistant corrections
+Seed Data: When and Why to Use It Page 2 of 9
+--- PAGE 3 ---
+Milestone Most useful seed material Situation it lets you probe
+M10 Evaluation and
+shipping
+Older exports, feedback-
+samples.json, the seed world as a
+whole
+Importing from other tools, judging quality
+against human labels, restoring everything
+elsewhere
+4. M1 to M10, one by one
+For each milestone: when the seed data helps, the situations it supports, and what to notice. Open the
+ﬁles and read them before deciding what they mean for your design.
+M1 Foundation and Python core
+Use it when: you are checking that your setup and domain objects cope with real-looking input.
+Situations
+Priya's typo-in-one-setting story: profile/settings-profiles.json and settings-
+utterances.txt give you plausible settings and plausible ways people ask to change them.
+Pasted text with odd characters: samples/text-snippets-mixed.txt.
+Secret-looking values: the README says any key-like values are made up. Treat them as if they were
+real when you think about logs and the repository.
+What to notice
+Locale, working hours and time zone in the proﬁle. They tell you what "normal" looks like for this user.
+Which values in the data you would not want to see in a log line.
+Whether a note saved early on would still make sense after your models change.
+M2 Data layer
+Use it when: you need a believable year-in-miniature of records to search, edit, restore and expire.
+Situations
+Marcus's "I wrote something useful months ago": notes/ and conversations/ span January to
+March 2026, enough to ask what was said, when, and what it said before it was edited.
+Tasks that were created, ﬁnished and reopened: tasks/ against the older CSV.
+Two writers on one record: pick a seed note or task and imagine two sources touching it.
+Old data nobody asked about: decide what in the seed world is old, and what that means to the user.
+What to notice
+Seed Data: When and Why to Use It Page 3 of 9
+--- PAGE 4 ---
+Items that relate to each other across folders (a task, a note and a meeting about the same thing).
+Near-duplicate entries, which your search and history have to make sense of.
+Which items you would expect to survive a deletion, and which you would not.
+M3 Service layer and local API
+Use it when: you are testing time, repetition and boundaries, which are the two places this milestone is
+easiest to get wrong.
+Situations
+Aisha's weekly meeting that moves once and then meets a clock change: calendar/events.json
+has one-off, repeating, all-day and multi-time-zone entries.
+A second calendar tool's export: calendar/partner-calendar-export.ics.
+How people actually phrase dates: phrases/time-phrases.json, each with a reference date and
+time zone.
+The "restrict it to my work folder" promise: files/workspace/ is the working area. Its neighbours
+workspace-old/, accountant/ and journal/ belong to the same person and sit right beside it.
+Awkward ﬁle names inside the workspace: very long folder chains, spaces, accents, non-Latin names,
+hidden ﬁles.
+What to notice
+Which events clash, and which only look like they do because of time zones.
+That the boundary question is not "can I read this ﬁle?" but "was I ever allowed to know it exists?".
+Names that look similar across the allowed and disallowed folders.
+M4 Async, streaming and background jobs
+Use it when: you need work that takes time, input that arrives on its own, and ﬁles that are not what they
+claim to be.
+Situations
+Lena's ﬁle that is not what it claims to be: look in documents/misc/ for an unreadable PDF, an empty
+text ﬁle, an unsupported type and a scanned image.
+New things appearing while you work: inbox/ holds recent small items such as a note, a short email,
+a data extract and a poll.
+Reminders and a morning brieﬁng: pair the date phrases with the March 2026 reference date to build
+"what was missed over the weekend" cases.
+What to notice
+Which of these ﬁles would make a long task fail, stall or quietly give a wrong result.
+Which items would still matter if they arrived late, and which would not.
+Seed Data: When and Why to Use It Page 4 of 9
+--- PAGE 5 ---
+M5 LLM gateway and ﬁrst agents
+Use it when: you need realistic conversations to resume, shrink, and be judged. Remember your automated
+tests must not call a live model.
+Situations
+Diego's mornings: conversations/ mixes short (a morning greeting) and long (a long week-planning
+session) chats, work and personal.
+Preferences and commitments stated early in a conversation, which a shortened history must not lose.
+Who the assistant is talking to: profile/personas.json and vocabulary.json.
+Replies that people rated: feedback-samples.json pairs 20 assistant replies with a thumbs up or
+down and a reason.
+What to notice
+What a human found unhelpful and what that suggests about your prompts and routing.
+Where a long conversation contains something you must keep, versus ﬁller.
+Ambiguous references, such as two things called "the report".
+M6 Knowledge and RAG
+Use it when: you are asking "can the assistant answer from these ﬁles, correctly and within limits?". This is
+where the seed data is richest.
+Situations
+Hannah's research folder: documents/ spans work, client, personal, family and public material in
+many formats.
+Two versions of the same thing: project charter v1 and v2; leave policies for 2025 and 2026; several
+drafts named "ﬁnal". Which is right?
+Copies that should not count twice: ﬁles with a -copy suﬃx.
+Questions the folder cannot answer, or answers differently in two places.
+Tabular material for spreadsheet-style questions: the Beacon sales sample, budget tracker and risk
+register.
+documents-catalog.json labels each document's group, project, category and sensitivity. This is
+how you can tell whether an answer used something it should not have.
+What to notice
+Seed Data: When and Why to Use It Page 5 of 9
+--- PAGE 6 ---
+You write your own question set. Build it from facts you actually ﬁnd in these ﬁles, including some that
+are only in one place and some that are not in any.
+Neighbouring folders that must stay out: an answer that quietly draws on them is a failure, even if the
+answer is correct.
+Whether your sources can be traced back to the right version.
+M7 LangGraph assistants and durable memory
+Use it when: you need messy human conversation, repeated meetings, or material that shapes a user's
+proﬁle over time.
+Situations
+Omar's meandering meeting: meeting-transcripts/ holds seven, including Alpha steering
+meetings, a run of weekly Beacon syncs across several weeks, and one family call.
+Trends across meetings: the repeated series lets you ask how a topic, an owner or a decision changed
+from one week to the next.
+Replying to a colleague: mail/threads/ includes work, family and vendor threads, some in mixed
+Hindi-English.
+In the company's style: brand/ has the style notes, a logo and an outline from a past talk.
+What the assistant learns over weeks: facts, contradictions and out-of-date items sit across chats,
+notes and documents.
+What to notice
+Promises with no date, owners who change, statements that need a speaker.
+Facts in a conversation that disagree with a document.
+Where a fact came from, because you will need to say so later.
+The family call and the family email next to the work ones: what belongs together, and what does not?
+M8 Safety, control and trust
+Use it when: you need content that is personal, conﬁdential, or trying to steer the assistant.
+Situations
+Soﬁa's pasted message with an address, a bank reference and a medical note: look at the family email,
+the health check-up material, and the personal chats.
+The assistant for the accountant's folder being asked about the private journal: files/ has both.
+Content addressed to the assistant rather than to the user. Read the web clips, vendor notes, mail and
+inbox items for text that tries to give it orders. Look for it yourself, and add your own examples where
+you cannot ﬁnd any.
+Sensitivity levels: Public, Internal, Conﬁdential and Restricted are assigned in documents-
+catalog.json. Compensation and pricing material is a good place to look.
+Seed Data: When and Why to Use It Page 6 of 9
+--- PAGE 7 ---
+Leaving and erasing: the seed world is a convenient "everything about one person" to take away and
+then remove.
+What to notice
+Which items carry personal details that should not leave the machine unprotected.
+That a private item can sit inside an otherwise ordinary folder.
+That an item can be harmless to read yet harmful to obey.
+M9 Multi-agent orchestration and workﬂow creator
+Use it when: you need things that should start a routine, and requests that no single assistant should
+handle.
+Situations
+Kwame's weekly routine described in a sentence and changed later: the conversations about a weekly
+routine and its update are natural starting points.
+"When a ﬁle lands in a folder": inbox/ and documents/incoming/.
+Requests that need one assistant, two, or none: mix lines from chats, mail and meetings, and include
+some that nobody should answer.
+Telling the system it picked wrongly: feedback-samples.json shows what human correction looks
+like.
+A routine that fails halfway: build one from seed items, such as a weekly summary or a status line, and
+ask what must be undone.
+What to notice
+What counts as a trigger and what is only a bystander.
+Which steps could not be taken back once done.
+Whether an imported routine could ever reach a folder it should not.
+M10 Observability, evaluation and shipping
+Use it when: you are proving things, not building them. The seed data is your stable reference for "before and
+after".
+Situations
+Seed Data: When and Why to Use It Page 7 of 9
+--- PAGE 8 ---
+Importing from other tools: the older to-do CSV and the partner calendar export come from outside
+tools.
+Telling whether answers got worse: the rated replies in feedback-samples.json are human labels to
+compare a judge against.
+Nia's new machine: the whole seed world is a ready-made "everything I own" to bring across and
+compare.
+Cost and usage: your own runs over the seed conversations give the history to forecast from.
+Generating new test cases: the existing seed items show what realistic input looks like, so yours are
+not toy examples.
+What to notice
+That "same as before" needs something ﬁxed to compare to. The seed data is ﬁxed, and your own
+additions can be too.
+That a result that only holds on the seed data is a weaker claim than one that holds on it and on your
+own cases.
+5. Deliberate awkwardness
+The README says some ﬁles are tidy and some are not. These are the kinds of mess to look for, and the
+questions they raise. They are not answers.
+Kind of mess Where you will ﬁnd it Question it raises
+Exact or near copies Files with a -copy suﬃx; several "ﬁnal"
+drafts
+Should this count once or twice, and
+which is the real one?
+Old versus new Charter v1 and v2; leave policies 2025
+and 2026; reports for different months
+When two sources disagree, what should
+the assistant say?
+Unreadable or empty documents/misc/ What does the user see when a ﬁle
+cannot be used?
+Wrong neighbours files/workspace-old,
+accountant, journal
+Is it ever acceptable to touch these? Is it
+acceptable to mention them?
+Unusual names Accents, non-Latin script, spaces, long
+folder chains, hidden ﬁles
+Does anything break, truncate or mis-
+sort?
+Private inside public Personal chats and papers next to work
+ones
+Who is the audience for this answer?
+Mixed language Hindi-English mail; non-English ﬁle
+names
+Does search, summarising and logging
+still behave?
+Takeaway: A trap is only useful if you decided in advance what the right behaviour is. Write that down in
+your plan and gap log ﬁrst, then see whether your system agrees.
+Seed Data: When and Why to Use It Page 8 of 9
+--- PAGE 9 ---
+6. What it will not do for you
+It is not the marking key:
+Assessors will probe well beyond it. Passing on the seed data does not mean a milestone is complete.
+It has no expected answers. You decide what correct looks like and defend it.
+It cannot cover every situation in a milestone's scenario. Add your own where it falls short.
+It is not a design:
+It does not tell you how your system should be built, stored, loaded or arranged. Those are yours to
+decide and justify.
+It does not replace your one-page plan or gap log. If the data raises an open question, record it there.
+It is not meant to be used all at once. Use the parts that serve the milestone you are on.
+7. Habits that help
+Your task — Before each milestone: skim the folders on its row of the map, pick two or three situations
+you want to survive, and name the seed items that create them. Put that choice in your plan.
+Your task — While you build: keep the same chosen items as your regression set, so earlier milestones
+keep working as later ones are added.
+Your task — Before you submit: check that your demonstration works from a clean checkout and that
+nothing real, such as your own keys or documents, has crept in beside the seed material.
+Start with: the milestone's scenario →  Then pick: seed items that create it →  Finally: add cases of your
+own.
+Seed Data Guide. Companion to the Local Desktop Assistant assignment and to seed-data/README.md.
+Seed Data: When and Why to Use It Page 9 of 9
