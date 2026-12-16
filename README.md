@@ -1,6 +1,6 @@
-﻿# Local Desktop Assistant — Milestones 2 to 5
+﻿# Local Desktop Assistant — Milestones 2 to 6
 
-Python project using the documented `src/assistant` package layout. It includes SQLite persistence, local API/services, background jobs and uploads, plus the M5 model gateway and assistants. The API binds to loopback; provider calls happen only after a model is configured.
+Python project using the documented `src/assistant` package layout. It includes SQLite persistence, local API/services, background jobs and uploads, the M5 model gateway and assistants, and the M6 local knowledge base with vector retrieval. The API binds to loopback; provider calls happen only after a model is configured.
 
 ## Install and run
 
@@ -68,6 +68,20 @@ python scripts/import_seed_m2.py "C:\path\to\seed-data" --database data\assistan
 ```
 
 All Alembic revisions apply automatically when the API opens the repository. `alembic downgrade base` removes all milestone tables and data; back up the database first.
+
+## M6 local knowledge base
+
+M4 uploads are added to both the existing notes store and the local knowledge index when their import job completes. Assistants retrieve up to four related excerpts and return their titles and source paths. The built-in 384-dimension vectorizer is deterministic, local, and offline; it combines vector similarity with shared-word overlap. It is a lightweight baseline rather than a neural embedding model, so a paraphrase with no shared terms can be missed.
+
+Manually add text through `POST /v1/knowledge/documents` (Bearer token and `Idempotency-Key` required), search with `POST /v1/knowledge/search`, and inspect `/v1/knowledge/documents` or `/v1/knowledge/stats`. Delete by document ID at `DELETE /v1/knowledge/documents/{id}`. See `/docs` for request schemas.
+
+When the actual seed folder is available, index the supported text files with:
+
+```powershell
+python scripts/import_seed_m6.py "C:\path\to\seed-data" --database data\assistant.sqlite3
+```
+
+The importer scans `documents/`, `knowledge/`, `knowledge_base/`, `memory/`, `notes/`, `mail/`, `meetings/`, and `chats/`. It accepts UTF-8 `.txt`, `.md`, `.csv`, `.json`, and `.jsonl` files; other formats such as PDF are reported as unsupported and left unchanged. Re-running it updates changed documents without duplicating unchanged ones. It skips symbolic links and does not modify seed files.
 
 ## Tests and project structure
 

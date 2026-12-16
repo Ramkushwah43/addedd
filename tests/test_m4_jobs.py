@@ -71,6 +71,7 @@ def test_resumable_upload_import_and_safe_type_check(tmp_path: Path) -> None:
             time.sleep(0.05)
         assert state["status"] == "succeeded", state
         assert client.get("/v1/notes", headers=auth).json()[0]["data"]["body"] == "hello world"
+        assert client.get("/v1/knowledge/stats", headers=auth).json()["documents"] == 1
         rejected = client.post("/v1/uploads", headers={**auth, "Idempotency-Key": "upload-create-0002"}, json={"workspace": "main", "filename": "bad.txt", "size": 2})
         bad_id = rejected.json()["id"]
         client.put(f"/v1/uploads/{bad_id}/chunk", headers={**auth, "Idempotency-Key": "bad-chunk-0001", "Content-Range": "bytes 0-1/2"}, content=b"MZ")

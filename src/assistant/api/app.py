@@ -36,6 +36,7 @@ from assistant.services.jobs import JobWorker, PersistentJobQueue, ProgressFeed,
 from assistant.services.uploads import ResumableUploads
 from assistant.services.llm import LLMGateway, ModelRegistry
 from assistant.services.agents import AssistantRuntime
+from assistant.services.knowledge import KnowledgeBase
 
 from .idempotency import IdempotencyManager
 from .middleware import RequestControlMiddleware
@@ -79,12 +80,13 @@ def create_app(
     job_queue = PersistentJobQueue(database, on_event=progress_feed.publish)
     schedule_store = ScheduleStore(database, job_queue)
     uploads = ResumableUploads(database, configured_workspaces, job_queue)
+    knowledge_base = KnowledgeBase(database)
     model_registry = ModelRegistry(database)
     llm_gateway = LLMGateway(model_registry, provider=llm_provider,
                              timeout_seconds=float(os.environ.get("ASSISTANT_LLM_TIMEOUT_SECONDS", "45")),
                              max_concurrency=int(os.environ.get("ASSISTANT_JOB_CONCURRENCY", "2")),
                              on_event=progress_feed.publish)
-    assistant_runtime = AssistantRuntime(llm_gateway, model_registry, repository, tasks, calendar)
+    assistant_runtime = AssistantRuntime(llm_gateway, model_registry, repository, tasks, calendar, knowledge_base)
 
     def handle_notification(job: dict[str, Any], report: Callable[[int, str | None], bool]) -> Mapping[str, Any]:
         if not report(50, "Reminder is due"):
@@ -116,8 +118,15 @@ def create_app(
             notes.create({"title": f"{payload['filename']} (part {index})", "body": chunk, "tags": ["imported", Path(payload['filename']).suffix.lstrip(".").lower()]})
             created += 1
         report(100, "Import complete")
+        knowledge_base.ingest_text(
+            f"upload:{payload['workspace']}:{payload['path']}", payload["filename"], text,
+            content_type={".md": "text/markdown", ".csv": "text/csv", ".json": "application/json",
+                          ".jsonl": "application/x-ndjson"}.get(Path(payload["filename"]).suffix.lower(), "text/plain"),
+            metadata={"workspace": payload["workspace"], "sha256": payload["sha256"]},
+        )
         uploads.mark_imported(payload["upload_id"])
-        return {"filename": payload["filename"], "notes_created": created, "sha256": payload["sha256"]}
+        return {"filename": payload["filename"], "notes_created": created, "knowledge_indexed": True,
+                "sha256": payload["sha256"]}
 
     worker = JobWorker(job_queue, schedule_store,
                        {"reminder": handle_notification, "daily_briefing": handle_notification, "document_import": handle_import},
@@ -154,6 +163,7 @@ def create_app(
     app.state.model_registry = model_registry
     app.state.llm_gateway = llm_gateway
     app.state.assistant_runtime = assistant_runtime
+    app.state.knowledge_base = knowledge_base
     app.add_middleware(
         RequestControlMiddleware,
         max_body_bytes=max_body_bytes,
@@ -170,8 +180,10 @@ def create_app(
 
     from .m4 import build_router
     from .m5 import build_router as build_m5_router
+    from .m6 import build_router as build_m6_router
     app.include_router(build_router(require_token))
     app.include_router(build_m5_router(require_token))
+    app.include_router(build_m6_router(require_token))
 
     @app.exception_handler(ServiceError)
     async def service_error_handler(request: Request, exc: ServiceError) -> JSONResponse:
